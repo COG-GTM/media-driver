@@ -257,7 +257,12 @@ MOS_STATUS CodechalDecodeAvcG12::ErrorDetectAndConceal()
     }
 #endif
 
-    if ((uint32_t)(m_destSurface.dwWidth * m_destSurface.dwHeight) < (m_width * m_height))
+    // Align surface dimensions to macroblock boundaries (16 pixels) for proper comparison
+    // with coded dimensions (m_width/m_height are already macroblock-aligned from pic params)
+    uint32_t alignedSurfWidth  = MOS_ALIGN_CEIL(m_destSurface.dwWidth, CODECHAL_MACROBLOCK_WIDTH);
+    uint32_t alignedSurfHeight = MOS_ALIGN_CEIL(m_destSurface.dwHeight, CODECHAL_MACROBLOCK_HEIGHT);
+
+    if (alignedSurfWidth < m_width || alignedSurfHeight < m_height)
     {
         // Return an error when the output size is insufficient for AVC decoding
         CODECHAL_DECODE_ASSERTMESSAGE("Incorrect decode output allocation.")
