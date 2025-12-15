@@ -1705,11 +1705,11 @@ VAStatus DdiVpFunctions::VpSetColorStandardExplictly(
         switch (colorProperties.colour_primaries)
         {
             case COLOUR_PRIMARY_BT2020:
-                vpHalSurf->ColorSpace = (colorProperties.color_range & VA_SOURCE_RANGE_REDUCED) ? CSpace_BT2020_stRGB : CSpace_BT2020_RGB;
+                vpHalSurf->ColorSpace = (colorProperties.color_range == VA_SOURCE_RANGE_REDUCED) ? CSpace_BT2020_stRGB : CSpace_BT2020_RGB;
                 break;
             case COLOUR_PRIMARY_BT709:
             case COLOUR_PRIMARY_BT601:
-                vpHalSurf->ColorSpace = (colorProperties.color_range & VA_SOURCE_RANGE_REDUCED) ? CSpace_stRGB : CSpace_sRGB;
+                vpHalSurf->ColorSpace = (colorProperties.color_range == VA_SOURCE_RANGE_REDUCED) ? CSpace_stRGB : CSpace_sRGB;
                 break;
             default:
                 vpHalSurf->ColorSpace = CSpace_sRGB;
@@ -1723,13 +1723,13 @@ VAStatus DdiVpFunctions::VpSetColorStandardExplictly(
         switch (colorProperties.colour_primaries)
         {
             case COLOUR_PRIMARY_BT2020:
-                vpHalSurf->ColorSpace = (colorProperties.color_range & VA_SOURCE_RANGE_FULL) ? CSpace_BT2020_FullRange : CSpace_BT2020;
+                vpHalSurf->ColorSpace = (colorProperties.color_range == VA_SOURCE_RANGE_FULL) ? CSpace_BT2020_FullRange : CSpace_BT2020;
                 break;
             case COLOUR_PRIMARY_BT709:
-                vpHalSurf->ColorSpace = (colorProperties.color_range & VA_SOURCE_RANGE_FULL) ? CSpace_BT709_FullRange : CSpace_BT709;
+                vpHalSurf->ColorSpace = (colorProperties.color_range == VA_SOURCE_RANGE_FULL) ? CSpace_BT709_FullRange : CSpace_BT709;
                 break;
             case COLOUR_PRIMARY_BT601:
-                vpHalSurf->ColorSpace = (colorProperties.color_range & VA_SOURCE_RANGE_FULL) ? CSpace_BT601_FullRange : CSpace_BT601;
+                vpHalSurf->ColorSpace = (colorProperties.color_range == VA_SOURCE_RANGE_FULL) ? CSpace_BT601_FullRange : CSpace_BT601;
                 break;
             default:
                 vpHalSurf->ColorSpace = CSpace_BT601;
