@@ -2194,7 +2194,10 @@ VAStatus DdiMedia_CleanUp (PDDI_MEDIA_CONTEXT mediaCtx)
         mediaCtx->m_caps = nullptr;
     }
 
-    DdiMedia_CleanUpSoftlet(mediaCtx);
+    if (mediaCtx->m_apoDdiEnabled)
+    {
+        DdiMedia_CleanUpSoftlet(mediaCtx);
+    }
     return VA_STATUS_SUCCESS;
 }
 
