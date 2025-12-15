@@ -385,6 +385,18 @@ MOS_STATUS CodechalDecodeHevcG11::SetFrameStates ()
 
     CODECHAL_DECODE_CHK_STATUS_RETURN(CheckLCUSize());
 
+#ifdef _DECODE_PROCESSING_SUPPORTED
+    // Skip surface size check for decode processing cases where smaller output surface is expected
+    if (m_decodeParams.m_procParams == nullptr)
+#endif
+    {
+        // Validate destination surface size to prevent GPU hang from insufficient surface allocation
+        uint32_t bytesPerPixel = m_is10BitHevc ? 2 : 1;
+        CODECHAL_DECODE_CHK_COND_RETURN(
+            m_destSurface.dwPitch < m_width * bytesPerPixel || m_destSurface.dwHeight < m_height,
+            "Destination surface size is insufficient for decoded picture dimensions");
+    }
+
     if (m_hcpInterface->IsRowStoreCachingSupported())
     {
         MHW_VDBOX_ROWSTORE_PARAMS rowstoreParams;
