@@ -3956,11 +3956,15 @@ MOS_STATUS CodechalVdencAvcState::SetSequenceStructs()
     }
 
     // HuC based BRC should be used when 1) BRC is requested by App and 2) HuC FW is loaded and HuC is enabled for use.
+    // Note: AVC VDEnc bitrate control (CBR/VBR/QVBR/TCBRC) requires HuC firmware. Without HuC, only CQP mode is supported.
+    // If you see this error, ensure HuC firmware is loaded (check kernel params: enable_guc=2 or similar) and accessible.
     if (CodecHalIsRateControlBrc(seqParams->RateControlMethod, CODECHAL_AVC))
     {
         if (!MEDIA_IS_SKU(m_hwInterface->GetSkuTable(), FtrEnableMediaKernels))
         {
-            CODECHAL_ENCODE_CHK_STATUS_MESSAGE_RETURN(MOS_STATUS_UNKNOWN, "Failed to load HuC firmware!");
+            CODECHAL_ENCODE_CHK_STATUS_MESSAGE_RETURN(MOS_STATUS_PLATFORM_NOT_SUPPORTED,
+                "HuC firmware is required for AVC VDEnc bitrate control (CBR/VBR/QVBR/TCBRC). "
+                "Only CQP mode is supported without HuC. Please ensure HuC firmware is loaded and accessible.");
         }
 
         m_vdencBrcEnabled = MEDIA_IS_SKU(m_hwInterface->GetSkuTable(), FtrEnableMediaKernels);
