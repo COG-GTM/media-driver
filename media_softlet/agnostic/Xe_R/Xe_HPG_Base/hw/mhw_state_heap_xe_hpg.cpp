@@ -693,9 +693,10 @@ MOS_STATUS MHW_STATE_HEAP_INTERFACE_XE_HPG::AddSamplerStateData(
         mhw_state_heap_xe_hpg::SAMPLER_STATE_CMD          unormSampler;
         mhw_state_heap_xe_hpg::SAMPLER_INDIRECT_STATE_CMD indirectState;
 
-        pParam->Unorm.pIndirectState = &indirectState;
+        MHW_SAMPLER_STATE_PARAM paramCopy = *pParam;
+        paramCopy.Unorm.pIndirectState = &indirectState;
 
-        MHW_MI_CHK_STATUS(SetSamplerState(&unormSampler, pParam));
+        MHW_MI_CHK_STATUS(SetSamplerState(&unormSampler, &paramCopy));
 
         // Add indirect state to heap if necessary
         if (pParam->Unorm.bBorderColorIsValid)
