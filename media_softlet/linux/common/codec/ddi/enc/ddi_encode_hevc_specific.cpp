@@ -439,6 +439,10 @@ VAStatus DdiEncodeHevc::ParseSeqParams(void *ptr)
     hevcSeqParams->general_tier_flag         = seqParams->general_tier_flag;
     hevcSeqParams->GopPicSize                = seqParams->intra_period;
     hevcSeqParams->GopRefDist                = seqParams->ip_period;
+    if (hevcSeqParams->GopRefDist == 1)
+    {
+        hevcSeqParams->LowDelayMode = 1;
+    }
     hevcSeqParams->chroma_format_idc         = seqParams->seq_fields.bits.chroma_format_idc;
 
     hevcSeqParams->RateControlMethod = VARC2HalRC(m_encodeCtx->uiRCMethod);
