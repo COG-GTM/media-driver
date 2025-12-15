@@ -474,21 +474,24 @@ VAStatus DdiEncode_DestroyContext(VADriverContextP ctx, VAContextID context)
     if (nullptr != encCtx->m_encode)
     {
         encCtx->m_encode->FreeCompBuffer();
-        if(nullptr != encCtx->m_encode->m_codechalSettings)
-        {
-            MOS_Delete(encCtx->m_encode->m_codechalSettings);
-            encCtx->m_encode->m_codechalSettings = nullptr;
-        }
+        // Note: m_codechalSettings is intentionally not deleted here.
+        // It will be freed by ~DdiEncodeBase() when encCtx->m_encode is deleted.
+        // Deleting it here before codecHal->Destroy() could cause issues if
+        // any code during Destroy() accesses it.
     }
 
+    // destroy codechal
+    codecHal->Destroy();
+
+    // Free pPerfData after codecHal->Destroy() but before MOS_Delete(codecHal).
+    // Freeing it before Destroy() could cause issues if any code during
+    // Destroy() accesses pPerfData (e.g., for performance logging).
     if (codecHal->GetOsInterface() && codecHal->GetOsInterface()->pOsContext)
     {
         MOS_FreeMemory(codecHal->GetOsInterface()->pOsContext->pPerfData);
         codecHal->GetOsInterface()->pOsContext->pPerfData = nullptr;
     }
 
-    // destroy codechal
-    codecHal->Destroy();
     MOS_Delete(codecHal);
 
     if (encCtx->pCpDdiInterface)
