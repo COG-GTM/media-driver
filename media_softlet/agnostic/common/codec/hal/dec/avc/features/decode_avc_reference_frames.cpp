@@ -254,7 +254,15 @@ namespace decode
                     if (picParams.pic_fields.IntraPicFlag)
                     {
                         m_refList[index]->RefPic = picParams.RefFrameList[i];
-                        m_refList[index]->resRefPic = m_basicFeature->m_dummyReference.OsResource;
+                        if (m_basicFeature->m_useDummyReference &&
+                            !m_allocator->ResourceIsNull(&m_basicFeature->m_dummyReference.OsResource))
+                        {
+                            m_refList[index]->resRefPic = m_basicFeature->m_dummyReference.OsResource;
+                        }
+                        else
+                        {
+                            m_refList[index]->resRefPic = m_basicFeature->m_destSurface.OsResource;
+                        }
                         m_refList[index]->ucDMVIdx[0] = m_refList[currPic.FrameIdx]->ucDMVIdx[0];
                     }
                 }
